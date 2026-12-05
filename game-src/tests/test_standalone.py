@@ -2,7 +2,7 @@
 import sys, json
 from playwright.sync_api import sync_playwright
 
-URL = "file:///home/claude/gamebuild/out/shanghan113_game.html"
+URL = "file://" + __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "out", "shanghan113_game.html") + ""
 SHOTS = "/home/claude/gamebuild/shots/"
 errors = []
 
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     pg = new_page()
     E = pg.evaluate
     check(not pg.is_visible("#dataWarning"), "no data warning")
-    check("1/113" in pg.inner_text("#progress"), "rx deck 113: " + pg.inner_text("#progress"))
+    check("1/146" in pg.inner_text("#progress"), "rx deck 146: " + pg.inner_text("#progress"))
     def answer(correct=True):
         name = E("current.name")
         if correct: E("current.ings.forEach(h=>addToPot(h))")
@@ -42,7 +42,7 @@ with sync_playwright() as p:
     check("本" not in pg.inner_text("#feedback") or True, "feedback ok")
     check(pg.inner_text("#wrongTabCount") == "1", "wrong tab count 1")
     pg.select_option("#rangeSelectGame", "noMastered"); pg.wait_for_timeout(50)
-    check("/112" in pg.inner_text("#progress") and E("current.name") != n1, "noMastered deck 112")
+    check("/145" in pg.inner_text("#progress") and E("current.name") != n1, "noMastered deck 145")
     # combos / sort / keyboard
     pg.click('#sortSeg button[data-sort="freq"]')
     check(pg.locator(".combo-card").count() == 3 and "甘草" in pg.locator(".ingredient-card").first.inner_text(), "freq sort: combos + 甘草 first")
@@ -73,10 +73,10 @@ with sync_playwright() as p:
     pg.select_option("#rangeSelectGame", "all")
     # range page / exclusion
     pg.click('.tab[data-page="range"]'); pg.wait_for_timeout(80)
-    check(pg.locator(".rx-item").count() == 113 and not pg.is_visible("#chapterGrid"), "range page rx (no chapters)")
+    check(pg.locator(".rx-item").count() == 146 and not pg.is_visible("#chapterGrid"), "range page rx (no chapters)")
     pg.fill("#numFrom", "1"); pg.fill("#numTo", "110"); pg.click("#excludeRangeBtn")
     pg.click('.mode-card[data-mode="noExcluded"]'); pg.wait_for_timeout(50)
-    check(pg.inner_text("#cnt-noExcluded") == "3", "exclude 1-110 → 3")
+    check(pg.inner_text("#cnt-noExcluded") == "36", "exclude 1-110 → 36")
     pg.click("#startFromRangeBtn"); pg.wait_for_timeout(100)
     check(E("current.no") > 110, "asks from allowed")
     E("setExcluded(prescriptions.map(p=>p.name), true)"); pg.wait_for_timeout(50)
@@ -111,7 +111,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1500)
     E("forcedNext = MODES.bcB.byName['桂枝']; nextQuestion();")
     pg.locator("#choiceBox .choice-btn").first.click(); pg.keyboard.press("2")
-    check("대분류는 맞았어요" in pg.inner_text("#bResult") and "상한론 113 중" in pg.inner_text("#bFeedback"), "near-miss + rx link")
+    check("대분류는 맞았어요" in pg.inner_text("#bResult") and "상한론·방제 중" in pg.inner_text("#bFeedback"), "near-miss + rx link")
     pg.keyboard.press("Enter")
     pg.check("#easyToggle")
     E("forcedNext = MODES.bcB.byName['石膏']; nextQuestion();")

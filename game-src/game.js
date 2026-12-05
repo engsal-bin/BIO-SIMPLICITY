@@ -233,7 +233,7 @@ function bcTagHtml(word) {
         return ` <span class="cls" title="본초 분류${RX_TO_BC_NOTE[word] ? " · " + esc(RX_TO_BC_NOTE[word]) : ""}">${esc(txt)}</span>`;
     }
     const rx = rxFor(word);
-    if (rx) return ` <span class="cls" title="상한론 113">상한론 ${rx.no}</span>`;
+    if (rx) return ` <span class="cls" title="상한론 113 · 방제">${rx.no <= 113 ? "상한론 " + rx.no : "방제"}</span>`;
     return "";
 }
 
@@ -241,7 +241,7 @@ function bcTagHtml(word) {
 //  과목 · 모드
 // =====================================================================
 const SUBJECTS = {
-    rx: { id: "rx", title: "🌿 상한론 113처방 탕전 학습 게임", gameTab: "🎯 탕전 게임" },
+    rx: { id: "rx", title: "🌿 상한론 113처방 · 방제 탕전 학습 게임", gameTab: "🎯 탕전 게임" },
     bc: { id: "bc", title: "📗 본초 분류 학습 게임", gameTab: "🎯 본초 게임", A: "bcA", B: "bcB", mix: "bcMix",
           chapters: BIG, chapterWord: "대분류", labelA: "📦 A 분류→약물", labelB: "🔎 B 약물→분류", settingsKey: "boncho_settings_v1" },
     cr: { id: "cr", title: "📘 본초 총론·치법 학습 게임", gameTab: "🎯 총론 게임", A: "crA", B: "crB", mix: "crMix",
@@ -266,7 +266,7 @@ const recMode = m => recModes(m)[0];
 // ---------- 데이터 검증 ----------
 function validateData() {
     const problems = [];
-    if (prescriptions.length !== 113) problems.push(`처방 수가 ${prescriptions.length}개입니다 (113개여야 함).`);
+    if (prescriptions.length < 113) problems.push(`처방 수가 ${prescriptions.length}개입니다 (상한론 113처방이 모두 있어야 함).`);
     const seen = new Set();
     prescriptions.forEach(p => {
         if (seen.has(p.name)) problems.push(`중복 처방명: ${p.name}`);
@@ -904,7 +904,7 @@ function renderQuestion() {
             $("choiceTitle").textContent = `🎯 ${current.topic.name} — 어디에 해당할까요?`;
             $("bNo").textContent = `${mixTag}${current.topic.unit.no}. ${current.topic.unit.name}` + questionTags();
             $("bReading").textContent = current.reading && current.reading !== current.label ? current.reading : "";
-            const tag = bcTagText(current.term) || (rxFor(current.term) ? `상한론 ${rxFor(current.term).no}번 처방` : "");
+            const tag = bcTagText(current.term) || (rxFor(current.term) ? (rxFor(current.term).no <= 113 ? `상한론 ${rxFor(current.term).no}번 처방` : "방제") : "");
             $("bAlias").textContent = tag ? `🔗 ${tag}` : "";
         }
         $("bHintText").classList.add("hidden");
@@ -1290,7 +1290,7 @@ function renderChoiceFeedback(isCorrect, label, picked) {
     const rx = HERB_TO_RX[current.name];
     if (rx && rx.length) {
         const shown = rx.slice(0, 6).map(x => x.rx + (x.as !== current.name ? `(${x.as})` : "")).join(", ");
-        html += `<div class="same-box">📜 상한론 113 중 ${rx.length}처방에 쓰임: ${shown}${rx.length > 6 ? ` 외 ${rx.length - 6}` : ""}</div>`;
+        html += `<div class="same-box">📜 상한론·방제 중 ${rx.length}처방에 쓰임: ${shown}${rx.length > 6 ? ` 외 ${rx.length - 6}` : ""}</div>`;
     }
     html += unmemoHtml(isCorrect);
     $("bFeedback").innerHTML = html;
@@ -1320,7 +1320,7 @@ function renderMultiFeedback(isCorrect, label, picked) {
     if (t.memo) html += `<div class="memo-box">💡 ${esc(t.memo)}</div>`;
     const rx = HERB_TO_RX[(bcLinksFor(current.term)[0] || {}).hanja];
     if (rx && rx.length) {
-        html += `<div class="same-box">📜 상한론 113 중 ${rx.length}처방에 쓰임: ${rx.slice(0, 6).map(x => x.rx).join(", ")}${rx.length > 6 ? ` 외 ${rx.length - 6}` : ""}</div>`;
+        html += `<div class="same-box">📜 상한론·방제 중 ${rx.length}처방에 쓰임: ${rx.slice(0, 6).map(x => x.rx).join(", ")}${rx.length > 6 ? ` 외 ${rx.length - 6}` : ""}</div>`;
     }
     html += unmemoHtml(isCorrect);
     $("bFeedback").innerHTML = html;
